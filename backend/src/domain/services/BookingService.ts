@@ -16,7 +16,7 @@ export class BookingService {
   async create(userId: number, dto: CreateBookingDTO): Promise<Booking> {
     const activity = await new ActivityService().findOne(dto.activityId);
     const raw = await this.repository.createQueryBuilder("b")
-      .select("COALESCE(SUM(b.participants), 0)", "booked")
+      .select("COALESCE(SUM(b.participants), 0)", "booked") 
       .where("b.activityId = :activityId", { activityId: dto.activityId })
       .andWhere("b.status = :status", { status: BookingStatus.CONFIRMED })
       .getRawOne<{ booked: string }>();
@@ -38,8 +38,11 @@ export class BookingService {
     return this.repository.find({ relations: { activity: true, user: true }, order: { createdAt: "DESC" } });
   }
 
-  async cancel(id: number, _requester: { id: number; role: UserRole }): Promise<Booking> {
+  async cancel(id: number, requester: { id: number; role: UserRole }): Promise<Booking> {
     const booking = await this.repository.findOne({ where: { id } });
+    if(booking.userId !== requester.id) {
+      throw new HttpErrorMiddleware(403, "Forbidden");
+    }
     if (!booking) throw new HttpErrorMiddleware(404, "Booking not found");
     booking.status = BookingStatus.CANCELLED;
     return this.repository.save(booking);

@@ -13,8 +13,11 @@ import {
 import { UserRole } from "@domain/entities/enums";
 import { CreateActivityDTO } from "@restapi/dto/activity/CreateActivityDTO";
 import { UpdateActivityDTO } from "@restapi/dto/activity/UpdateActivityDTO";
-const router = Router();
-const admin = [authnMiddleware];
+const router = Router(); 
+const admin = [
+    authnMiddleware,
+    authzMiddleware(UserRole.ADMIN),
+  ];
 router.get(
   "/",
   asyncHandlerMiddleware((req, res) =>

@@ -2,7 +2,97 @@
 
 Renseigner ici les failles de sécurité et bugs détectés, et les solutions correctives appliquées.
 
+## Faille 1 — Contrôle d'autorisation sur la gestion des activités
+
+### Vulnérabilité détectée
+
+Les routes permettant de créer, modifier et supprimer des activités vérifiaient uniquement que l'utilisateur était authentifié avec `authnMiddleware`.
+
+Le tableau de middlewares `admin` était défini ainsi :
+
+```ts
+const admin = [authnMiddleware];
+```
+### Correction appliquée
+
+Ajout du middleware `authzMiddleware` avec le rôle ADMIN après le middleware d'authentification : 
+
+```ts
+const admin = [
+  authnMiddleware,
+  authzMiddleware(UserRole.ADMIN),
+];
+```
+
+## Faille 2 — Annulation de la réservation d'un autre utilisateur
+
+### Vulnérabilité détectée
+
+La méthode `cancel()` du `BookingService` récupérait une réservation uniquement à partir de son identifiant :
+
+```ts
+const booking = await this.repository.findOne({ where: { id } });
+```
+
+### Correction appliquée
+
+Ajout de la condition pour comparer que l'utilisateur connecté possède bien cette reservation pour l'a supprimer
+
+```ts
+if(booking.userId !== requester.id) {
+      throw new HttpErrorMiddleware(403, "Forbidden");
+    }
+```
+
+## Faille 3 — Injection SQL lors de recherche d'activités
+
+### Vulnérabilité détectée
+
+Dans `ActivityService.findAll()`, le paramètre `search` provenant de l'utilisateur était directement concaténé dans une requête SQL :
+
+```ts
+`SELECT * FROM activities WHERE title LIKE '%${search}%' ORDER BY startDate ASC`
+```
+
+### Correction appliquée
+
+Utiliser TypeORM comme pour city et category
+
+```ts
+if (search) {
+      query.andWhere("activity.title LIKE :search", { search: `%${search}%` });
+    }
+```
+
+## Faille 4 — XSS dans l'affichage du back-office
+
+### Vulnérabilité détectée
+
+Dans `activities.ejs` et `bookings.ejs`, le titre des activités et le nom des clients étaient affichés sans échappement HTML :
+
+```ejs
+<%- a.title %>
+
+<%- b.user ? b.user.firstName + ' ' + b.user.lastName : '-' %>
+```
+
+### Correction appliquée
+
+Utiliser <%= %> pour echappe normalement le HTML.
+
+```ts
+<%= a.title %>
+<%= b.user ? b.user.firstName + ' ' + b.user.lastName : '-' %>
+```
+
+
+
+
+
+
 __L'application contient **13 failles de sécurité.**__
+
+
 
 ## Pistes de recherche (liste non exhaustive)
 
@@ -10,7 +100,7 @@ __L'application contient **13 failles de sécurité.**__
 
 ### Contrôle d'accès
 
-- __Contrôle d'accès sur les réservations__ : un touriste peut-il agir sur la réservation d'un autre utilisateur ? Comment l'identité "courante" est-elle déterminée sur les routes qui listent ou modifient une réservation ?
+- __Contrôle d'accès sur les réservations__ : un touriste peut-il agir sur la réservation d'un autre utilisateur ? Comment l'identité "courante" est-elle déterminée sur les routes qui listent ou modifient une réservation ? 
 
 - __Droits sur la gestion des activités__ : la création, la modification et la suppression d'activités sont-elles réservées au bon rôle, ou suffit-il d'être authentifié ?
 

@@ -14,9 +14,7 @@ export class ActivityService {
 
   async findAll(city?: string, category?: string, search?: string): Promise<Activity[]> {
     if (search) {
-      return AppDataSource.query(
-        `SELECT * FROM activities WHERE title LIKE '%${search}%' ORDER BY startDate ASC`,
-      );
+      query.andWhere("activity.title LIKE :search", { search: `%${search}%` });
     }
     const query = this.repository.createQueryBuilder("activity");
     if (city) query.andWhere("activity.city LIKE :city", { city: `%${city}%` });

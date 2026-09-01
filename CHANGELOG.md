@@ -15,25 +15,37 @@ Toutes les __évolutions notables du projet__ doivent être consignées dans ce 
 
 ---
 
-## Unrealeased
+## Unreleased
 
-- Proident officia commodo est est velit sunt voluptate consectetur voluptate incididunt fugiat.
-
-## 01/01/2026 - Alexandre Leroux (exemple à supprimer)
 
 ### Added
 
-- `docs/architecture/architecture.png` : Irure labore minim laboris amet elit fugiat qui nostrud non incididunt laboris proident enim est.
-- `front-office/nginx.conf` : Voluptate tempor nisi aliquip consectetur irure deserunt.
+
 
 ### Changed
 
-- `README.md` : Minim ex veniam amet aute non.
 
 ### Fixed
 
-- Exercitation id eiusmod nostrud dolore ex magna minim aute fugiat sint nostrud aute nulla veniam.
+- `backend/src/routes/activitiesRoutes.ts` : ajout d'un contrôle d'autorisation sur les routes d'administration des activités afin de restreindre leur accès aux utilisateurs ayant le rôle `ADMIN`.
+
+- `backend/src/domain/services/BookingService.ts` : ajout d'un contrôle du propriétaire lors de l'annulation d'une réservation afin d'empêcher un utilisateur d'annuler la réservation d'un autre utilisateur.
+
+- `backend/src/domain/services/ActivityService.ts` : remplacement de la requête SQL construite manuellement par une requête paramétrée avec TypeORM.
+
+- `backend/src/backoffice/views/admin/activities.ejs` : modification de l'affichage du titre des activités afin d'échapper les caractères HTML.
+
+- `backend/src/backoffice/views/admin/bookings.ejs` : modification de l'affichage du nom des clients afin d'échapper les caractères HTML.
 
 ### Removed
 
-- Laborum tempor sunt veniam ut esse anim cupidatat proident Lorem nisi aliquip culpa velit.
+
+### Security
+
+- Correction d'un défaut de contrôle d'accès permettant à un utilisateur authentifié avec le rôle `TOURIST` d'accéder à des opérations réservées aux administrateurs.
+
+- Correction d'un défaut de contrôle d'accès permettant à un utilisateur authentifié d'annuler la réservation d'un autre utilisateur.
+
+- Correction d'une vulnérabilité d'injection SQL dans la recherche d'activités.
+
+- Correction d'une vulnérabilité XSS dans le back-office permettant l'interprétation de contenu HTML provenant de données utilisateur.
